@@ -1,38 +1,40 @@
-Attribute VB_Name = "removeDublicate"
+п»їAttribute VB_Name = "removeDublicate"
 Option Compare Text
 Option Explicit
 
-Sub removingDuplicatesByCreatingNewSheet() 'Удалять пустые строки в программе нельзя - очень затратная операция
+Sub removingDuplicatesByCreatingNewSheet() 'РЈРґР°Р»СЏС‚СЊ РїСѓСЃС‚С‹Рµ СЃС‚СЂРѕРєРё РІ РїСЂРѕРіСЂР°РјРјРµ РЅРµР»СЊР·СЏ - РѕС‡РµРЅСЊ Р·Р°С‚СЂР°С‚РЅР°СЏ РѕРїРµСЂР°С†РёСЏ
 
-'Переменные
+'РџРµСЂРµРјРµРЅРЅС‹Рµ
 Dim sheetSource As Worksheet, sheetSourceName As String, colNumName As Long, startTime As String, tempSheetName As String, tempSheet As Worksheet, _
 rowsCount As Long, rowsCountA  As Long, i As Long, j As Long, rowCount As Long
 rowCount = 0
 
-'Время старта
-startTime = "Время старта: " & Now
+'Р’СЂРµРјСЏ СЃС‚Р°СЂС‚Р°
+startTime = "Р’СЂРµРјСЏ СЃС‚Р°СЂС‚Р°: " & Now
 
-'Отключение среды Эксель
+
+
+'РћС‚РєР»СЋС‡РµРЅРёРµ СЃСЂРµРґС‹ Р­РєСЃРµР»СЊ
 Application.Calculation = xlManual
 Application.ScreenUpdating = False
 Application.EnableCancelKey = xlDisabled
 Application.EnableEvents = False
-Application.DisplayAlerts = False 'Отключение запросов, например, на удаление листа
+Application.DisplayAlerts = False 'РћС‚РєР»СЋС‡РµРЅРёРµ Р·Р°РїСЂРѕСЃРѕРІ, РЅР°РїСЂРёРјРµСЂ, РЅР° СѓРґР°Р»РµРЅРёРµ Р»РёСЃС‚Р°
 
-'Задание и подготовка рабочего листа
+'Р—Р°РґР°РЅРёРµ Рё РїРѕРґРіРѕС‚РѕРІРєР° СЂР°Р±РѕС‡РµРіРѕ Р»РёСЃС‚Р°
 Set sheetSource = ActiveWorkbook.ActiveSheet
-'If sheetSource.Visible = False Then MsgBox ("Указанный лист скрыт, сделайте лист видимым или введите другой номер листа"): Exit Sub
+'If sheetSource.Visible = False Then MsgBox ("РЈРєР°Р·Р°РЅРЅС‹Р№ Р»РёСЃС‚ СЃРєСЂС‹С‚, СЃРґРµР»Р°Р№С‚Рµ Р»РёСЃС‚ РІРёРґРёРјС‹Рј РёР»Рё РІРІРµРґРёС‚Рµ РґСЂСѓРіРѕР№ РЅРѕРјРµСЂ Р»РёСЃС‚Р°"): Exit Sub
 If sheetSource.FilterMode Then sheetSource.ShowAllData
 If ActiveWindow.FreezePanes = True Then ActiveWindow.FreezePanes = False
 sheetSource.Columns.EntireColumn.Hidden = False
 sheetSource.Rows.EntireRow.Hidden = False
 
-'Тело
+'РўРµР»Рѕ
 'ActiveWorkbook.Sheets.Add(After:=Worksheets(sheetSource.name), Count:=1, Type:=xlWorksheet).name = tempSheetName
 Set tempSheet = ActiveWorkbook.Sheets.Add(After:=Worksheets(sheetSource.name), Count:=1, Type:=xlWorksheet)
 colNumName = colReq()
 rowsCount = sheetSource.Cells(Rows.Count, colNumName).End(xlUp).row
-' Проверка по первому столбцу
+' РџСЂРѕРІРµСЂРєР° РїРѕ РїРµСЂРІРѕРјСѓ СЃС‚РѕР»Р±С†Сѓ
 rowsCountA = sheetSource.Cells(Rows.Count, 1).End(xlUp).row
 If rowsCountA > rowsCount Then rowsCount = rowsCountA
 
@@ -53,7 +55,7 @@ End If
 End If
 Next i
 Call deleteRename(sheetSource, tempSheet)
-'Включение среды Эксель
+'Р’РєР»СЋС‡РµРЅРёРµ СЃСЂРµРґС‹ Р­РєСЃРµР»СЊ
 Application.ScreenUpdating = True
 Application.Calculation = xlAutomatic
 Application.EnableCancelKey = xlInterrupt
@@ -61,24 +63,24 @@ Application.EnableEvents = False
 Application.CutCopyMode = False
 Application.DisplayAlerts = True
 
-'Сообщения, время финиша
-MsgBox (startTime & vbCrLf & "Время окончания: " & Now)
-MsgBox ("Всего удалено совпадений: " & rowCount)
+'РЎРѕРѕР±С‰РµРЅРёСЏ, РІСЂРµРјСЏ С„РёРЅРёС€Р°
+MsgBox (startTime & vbCrLf & "Р’СЂРµРјСЏ РѕРєРѕРЅС‡Р°РЅРёСЏ: " & Now)
+MsgBox ("Р’СЃРµРіРѕ СѓРґР°Р»РµРЅРѕ СЃРѕРІРїР°РґРµРЅРёР№: " & rowCount)
 
 End Sub
 
-'Запрос номера или имени столбца
+'Р—Р°РїСЂРѕСЃ РЅРѕРјРµСЂР° РёР»Рё РёРјРµРЅРё СЃС‚РѕР»Р±С†Р°
 Function colReq() As Variant
 Dim colNameReq As Variant
-'Имя столбца, вводимое вручную
+'РРјСЏ СЃС‚РѕР»Р±С†Р°, РІРІРѕРґРёРјРѕРµ РІСЂСѓС‡РЅСѓСЋ
 'colReq = 1: Exit Function
 
-    'Вечный модуль, - пока не будет введен корректный путь , либо закрыт макрос
+    'Р’РµС‡РЅС‹Р№ РјРѕРґСѓР»СЊ, - РїРѕРєР° РЅРµ Р±СѓРґРµС‚ РІРІРµРґРµРЅ РєРѕСЂСЂРµРєС‚РЅС‹Р№ РїСѓС‚СЊ , Р»РёР±Рѕ Р·Р°РєСЂС‹С‚ РјР°РєСЂРѕСЃ
     On Error Resume Next
         Do
 '        MsgBox Err.Description
-            If Err <> 0 Then Err.Clear: MsgBox "Введенно не верно имя (номер) столбца"
-            colNameReq = Application.InputBox(prompt:="Вставьте имя стобца, либо введите его номер слева направо", Title:="Задание столбца", Type:=1 + 2)
+            If Err <> 0 Then Err.Clear: MsgBox "Р’РІРµРґРµРЅРЅРѕ РЅРµ РІРµСЂРЅРѕ РёРјСЏ (РЅРѕРјРµСЂ) СЃС‚РѕР»Р±С†Р°"
+            colNameReq = Application.InputBox(prompt:="Р’СЃС‚Р°РІСЊС‚Рµ РёРјСЏ СЃС‚РѕР±С†Р°, Р»РёР±Рѕ РІРІРµРґРёС‚Рµ РµРіРѕ РЅРѕРјРµСЂ СЃР»РµРІР° РЅР°РїСЂР°РІРѕ", Title:="Р—Р°РґР°РЅРёРµ СЃС‚РѕР»Р±С†Р°", Type:=1 + 2)
             If colNameReq = False Then Exit Function
             If colNameReq Like "*[A-Za-z]*" Then colNameReq = Range(colNameReq & "1").Column
             colReq = colNameReq
